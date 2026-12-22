@@ -29,7 +29,7 @@ export function InstructorCard({ instructor, busy, onEdit, onDelete }: Instructo
         </dd>
       </dl>
 
-      <InstructorSchedule availability={instructor.availability} bookings={instructor.bookings} />
+      <InstructorSchedule availability={instructor.availability} />
 
       <div className="mt-auto flex gap-3 pt-2">
         <button type="button" className="btn-secondary" onClick={() => onEdit(instructor)} disabled={busy}>

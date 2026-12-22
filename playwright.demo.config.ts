@@ -9,7 +9,7 @@ export default defineConfig({
   timeout: 180_000,
   use: {
     ...devices["Desktop Chrome"],
-    baseURL: "http://localhost:3000",
+    baseURL: process.env.DEMO_URL ?? "http://localhost:3000",
     viewport: { width: 1280, height: 800 },
     video: { mode: "on", size: { width: 1280, height: 800 } },
   },

@@ -93,10 +93,10 @@ test.describe("typed request API", () => {
   });
 
   test("grade 10 and grade 1 give different results", async ({ request }) => {
-    // Grade 10 Coding on Monday 2-3 PM: Ethan (2-5 PM) and James (1-4 PM).
-    // Noah starts at 9 AM, Benjamin at 3 PM, and Liam clashes with his 2-3 PM Media Art booking.
+    // Grade 10 Coding on Monday 2-3 PM: Ethan (2-5 PM) James (1-4 PM) and Liam (2-6 PM).
+    // Noah starts at 9 AM, and Benjamin at 3 PM.
     // No Coding teacher has a K-2 band, so grade 1 matches nobody.
-    expect(await namesFor(request, "coding grade 10 monday 2pm")).toEqual(["Ethan Patel", "James Wilson"]);
+    expect(await namesFor(request, "coding grade 10 monday 2pm")).toEqual(["Ethan Patel", "James Wilson", "Liam Garcia"]);
     expect(await namesFor(request, "coding grade 1 monday 2pm")).toEqual([]);
   });
 });

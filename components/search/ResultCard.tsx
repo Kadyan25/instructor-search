@@ -49,7 +49,7 @@ export function ResultCard({ result }: { result: SearchResult }) {
         />
         <Detail label="Why it matched" value={result.reasons.join("; ")} />
       </dl>
-      <ResultSchedule availability={instructor.availability} bookings={instructor.bookings} />
+      <ResultSchedule availability={instructor.availability} />
     </article>
   );
 }

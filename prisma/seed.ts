@@ -6,17 +6,6 @@ import { timeToMinutes } from "../lib/format";
 const db = new PrismaClient();
 const WORKBOOK = path.join(process.cwd(), "data", "Whizara_Instructor_Sample_Database.xlsx");
 
-/** Made-up classes, not in the workbook. They give the search something to clash with. */
-const SAMPLE_BOOKINGS: [string, string, string, number, number][] = [
-  ["INS-001", "Sample: Grade 4 Robotics", "Monday", 960, 1020],
-  ["INS-002", "Sample: Grade 7 Coding", "Tuesday", 840, 900],
-  ["INS-003", "Sample: Grade 6 Game Design", "Monday", 960, 1020],
-  ["INS-006", "Sample: Grade 8 Media Art", "Monday", 840, 900],
-  ["INS-008", "Sample: Grade 5 AI Club", "Tuesday", 900, 960],
-  ["INS-009", "Sample: Grade 10 Engineering", "Wednesday", 900, 960],
-  ["INS-012", "Sample: Grade 9 Entrepreneurship", "Friday", 840, 900],
-];
-
 function rows(book: ExcelJS.Workbook, name: string): string[][] {
   const sheet = book.getWorksheet(name);
   if (!sheet) throw new Error(`Missing sheet: ${name}`);
@@ -55,16 +44,6 @@ async function seedInstructor(row: string[], windows: string[][]) {
         startMinute: parseTime(from),
         endMinute: parseTime(until),
       })),
-    bookings: SAMPLE_BOOKINGS.filter((b) => b[0] === externalId).map(
-      ([, title, day, startMinute, endMinute]) => ({
-        title,
-        day,
-        startMinute,
-        endMinute,
-        startDate: new Date("2027-01-04"),
-        endDate: new Date("2027-06-11"),
-      }),
-    ),
   };
   await db.instructor.create({
     data: {
@@ -80,7 +59,6 @@ async function seedInstructor(row: string[], windows: string[][]) {
       },
       gradeBands: { create: relations.gradeBands },
       availability: { create: relations.availability },
-      bookings: { create: relations.bookings },
     },
   });
 }

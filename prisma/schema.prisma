@@ -20,7 +20,6 @@ model Instructor {
   subjects     Subject[]
   gradeBands   GradeBand[]
   availability Availability[]
-  bookings     Booking[]
 }
 
 model Subject {
@@ -44,21 +43,6 @@ model Availability {
   day          String
   startMinute  Int
   endMinute    Int
-  instructorId String
-  instructor   Instructor @relation(fields: [instructorId], references: [id], onDelete: Cascade)
-
-  @@index([instructorId])
-}
-
-/// Sample timetable: classes an instructor already teaches.
-model Booking {
-  id           String     @id @default(cuid())
-  title        String
-  day          String
-  startMinute  Int
-  endMinute    Int
-  startDate    DateTime   @db.Date
-  endDate      DateTime   @db.Date
   instructorId String
   instructor   Instructor @relation(fields: [instructorId], references: [id], onDelete: Cascade)
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BookingDTO, InstructorDTO } from "../../lib/types";
+import type { InstructorDTO } from "../../lib/types";
 import { chatSearch } from "../../services/chat-search";
 import { cityForZip, distanceMiles, isCaliforniaZip } from "../../services/locations";
 import { matchInstructors } from "../../services/matching";
@@ -20,16 +20,6 @@ const base: InstructorDTO = {
   subjects: [],
   gradeBands: [],
   availability: [],
-  bookings: [],
-};
-
-const mondayBooking: BookingDTO = {
-  title: "Booked",
-  day: "Monday",
-  startMinute: 840,
-  endMinute: 900,
-  startDate: "2027-01-04",
-  endDate: "2027-06-30",
 };
 
 const INSTRUCTORS: InstructorDTO[] = [
@@ -73,7 +63,6 @@ const INSTRUCTORS: InstructorDTO[] = [
     subjects: ["Robotics"],
     gradeBands: [{ minGrade: 3, maxGrade: 5 }],
     availability: [{ day: "Monday", startMinute: 780, endMinute: 1080 }],
-    bookings: [mondayBooking],
   },
 ];
 
@@ -126,23 +115,14 @@ describe("chatSearch: days and times", () => {
     expect(names("2pm to 3pm")).toEqual(["Ava", "Ben", "Dana"]);
   });
 
-  it("excludes a booked clash when both day and time are known", () => {
-    expect(names("robotics on Monday 2pm to 3pm")).toEqual(["Ava"]);
-  });
-
-  it("does not exclude for a booking when the time is missing", () => {
-    expect(names("robotics on Monday")).toContain("Dana");
-  });
-
-  it("treats a booking outside the search dates as no clash", () => {
-    expect(names("robotics on Monday 2pm to 3pm, Jan 1, 2027 to Jan 3, 2027")).toEqual(["Ava", "Dana"]);
-  });
-
   it("returns a full sentence match with its location tier", () => {
     const response = ask(
       "Robotics for grade 5 on Monday 2pm to 3pm in Sacramento 95814, Jan 1, 2027 to Jul 1, 2027",
     );
-    expect(response.results.map((r) => [r.instructor.name, r.tier])).toEqual([["Ava", "zip"]]);
+    expect(response.results.map((r) => [r.instructor.name, r.tier])).toEqual([
+      ["Ava", "zip"],
+      ["Dana", "city"],
+    ]);
     expect(response.missing).toEqual([]);
     expect(response.notes).toEqual([]);
   });

@@ -1,12 +1,8 @@
 import { formatMinutes } from "@/lib/format";
-import type { BookingDTO, TimeWindow } from "@/lib/types";
+import type { TimeWindow } from "@/lib/types";
 
 function formatWindow(window: TimeWindow): string {
   return `${window.day} ${formatMinutes(window.startMinute)} - ${formatMinutes(window.endMinute)}`;
-}
-
-function formatBooking(booking: BookingDTO): string {
-  return `${booking.title}: ${formatWindow(booking)} (${booking.startDate} to ${booking.endDate})`;
 }
 
 function ScheduleList({ title, items }: { title: string; items: string[] }) {
@@ -26,17 +22,6 @@ function ScheduleList({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-export function ResultSchedule({
-  availability,
-  bookings,
-}: {
-  availability: TimeWindow[];
-  bookings: BookingDTO[];
-}) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <ScheduleList title="Weekly availability" items={availability.map(formatWindow)} />
-      <ScheduleList title="Sample timetable" items={bookings.map(formatBooking)} />
-    </div>
-  );
+export function ResultSchedule({ availability }: { availability: TimeWindow[] }) {
+  return <ScheduleList title="Weekly availability" items={availability.map(formatWindow)} />;
 }

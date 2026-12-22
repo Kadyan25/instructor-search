@@ -8,15 +8,9 @@ const instructorInclude = {
   subjects: { select: { name: true }, orderBy: { name: "asc" } },
   gradeBands: { orderBy: { minGrade: "asc" } },
   availability: { orderBy: { startMinute: "asc" } },
-  bookings: { orderBy: { startDate: "asc" } },
 } satisfies Prisma.InstructorInclude;
 
 type InstructorRecord = Prisma.InstructorGetPayload<{ include: typeof instructorInclude }>;
-
-/** Date-only columns come back as UTC midnight, so the UTC date is the calendar date. */
-function toDateString(value: Date): string {
-  return value.toISOString().slice(0, 10);
-}
 
 export function toDTO(record: InstructorRecord): InstructorDTO {
   return {
@@ -34,14 +28,6 @@ export function toDTO(record: InstructorRecord): InstructorDTO {
       day: a.day as Day,
       startMinute: a.startMinute,
       endMinute: a.endMinute,
-    })),
-    bookings: record.bookings.map((b) => ({
-      title: b.title,
-      day: b.day as Day,
-      startMinute: b.startMinute,
-      endMinute: b.endMinute,
-      startDate: toDateString(b.startDate),
-      endDate: toDateString(b.endDate),
     })),
   };
 }
@@ -102,10 +88,7 @@ export async function createInstructor(input: InstructorInput): Promise<Instruct
   return toDTO(record);
 }
 
-/**
- * Grade bands and availability are replaced wholesale. Bookings are not in the
- * edit form, so they are left alone here.
- */
+/** Grade bands and availability are replaced wholesale. */
 export async function updateInstructor(id: string, input: InstructorInput): Promise<InstructorDTO> {
   const subjects = await subjectLinks(input.subjects);
   const record = await db.instructor.update({

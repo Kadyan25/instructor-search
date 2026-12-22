@@ -88,10 +88,9 @@ test("walkthrough of the instructor search app", async ({ page }) => {
   await expect(resultNames(page)).toHaveCount(3);
   await pause(page);
 
-  await caption(page, "6. Booked classes: Monday 16:00-17:00 is taken, so Ava Martinez is excluded.");
-  await search(page, { start: "16:00", end: "17:00" });
-  await expect(resultNames(page).first()).toBeVisible();
-  await expect(resultNames(page).filter({ hasText: "Ava Martinez" })).toHaveCount(0);
+  await caption(page, "6. Timetable: Monday 12:00-13:00 is before anyone listed starts, so nobody matches.");
+  await search(page, { start: "12:00", end: "13:00" });
+  await expect(page.getByText(/no instructor matches/i)).toBeVisible();
   await pause(page);
 
   await page.goto("/");
@@ -109,7 +108,13 @@ test("walkthrough of the instructor search app", async ({ page }) => {
   await expect(form.getByLabel("School city")).toHaveValue("Sacramento");
   await pause(page);
 
-  await caption(page, "8. Instructors page: open an instructor's edit form, then cancel. Nothing is saved.");
+  await caption(page, "8. Or search straight from the sentence, without the form.");
+  await page.getByRole("button", { name: "Search directly" }).click();
+  await expect(resultNames(page)).toHaveCount(3);
+  await page.getByText("Chat search is not 100% accurate").scrollIntoViewIfNeeded();
+  await pause(page);
+
+  await caption(page, "9. Instructors page: open an instructor's edit form, then cancel. Nothing is saved.");
   await page.goto("/instructors");
   await expect(page.getByRole("button", { name: "Add instructor", exact: true })).toBeEnabled();
   await pause(page, 1_500);

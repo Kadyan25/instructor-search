@@ -80,14 +80,12 @@ The data model is in `prisma/schema.prisma`.
 | `Subject` | id, name | `name` is unique. Many-to-many with `Instructor`. Prisma creates the join table. |
 | `GradeBand` | id, minGrade, maxGrade, instructorId | Grade 0 is kindergarten (K). |
 | `Availability` | id, day, startMinute, endMinute, instructorId | A weekly window. It repeats every week. |
-| `Booking` | id, title, day, startMinute, endMinute, startDate, endDate, instructorId | The sample timetable. Only the seed writes bookings. |
 
 Details:
 
 - `day` is the weekday name, Monday to Sunday.
 - Times are minutes after midnight, from 0 to 1439, in California local time. 2:00 PM is stored as 840.
-- `startDate` and `endDate` on a booking are date-only columns.
-- `GradeBand`, `Availability` and `Booking` rows are deleted with their instructor.
+- `GradeBand` and `Availability` rows are deleted with their instructor.
 
 ## Matching approach
 
@@ -100,7 +98,6 @@ An instructor appears only if all four rules pass:
 1. **Subject.** The instructor teaches the subject. Names match ignoring letter case.
 2. **Grade.** One of the instructor's grade bands contains the grade. Band 3-5 contains grades 3, 4 and 5.
 3. **Weekly window.** One availability window on the same weekday starts at or before the class start and ends at or after the class end. Two windows are never joined.
-4. **Sample timetable.** No booking clashes with the class. A clash needs the same weekday, overlapping times and overlapping date ranges. Times are start-inclusive and end-exclusive. A class from 3 to 4 PM does not clash with one from 4 to 5 PM.
 
 The search dates only matter for rule 4. Weekly windows repeat, so the dates do not filter by window.
 
@@ -115,7 +112,7 @@ Location never removes an instructor. It only sets the order.
 
 Within a tier, the closer instructor comes first. Distance is the straight-line distance in miles between city centres, rounded to a whole mile. Instructors without a distance come after those with one. Ties are sorted by name, A to Z.
 
-Each result card lists why it matched: subject, grade band, the free window, the lack of a clash, and the location reason.
+Each result card lists why it matched: subject, grade band, the free window and the location reason.
 
 ### Typed request (quick fill)
 
@@ -137,7 +134,6 @@ The parser is in `services/parse-query.ts`. It reads one typed sentence and fill
 - At least one of subject, grade, day, time or location is required.
 - A ZIP without a city is placed near a known city using its first three digits, and the result says the location is approximate.
 - ZIPs outside California are ignored with a note.
-- Booked classes exclude an instructor only when both day and time are given.
 
 ## Validation
 
@@ -155,27 +151,26 @@ Use this to check the app by hand. Start with the seeded database.
 3. Check the **Class requirements** form. Subject is Robotics, Grade is 5, Weekday is Monday, Start time is 14:00, End time is 15:00 and School city is Sacramento. The typed request does not set the dates or the ZIP.
 4. Enter **Start date** 2027-01-01, **End date** 2027-07-01 and **School ZIP** 95814. Click **Search instructors**.
 5. Three cards appear, in this order:
-   1. **Ava Martinez**. Badge: Same ZIP, 0.0 mi away. Why it matched: Teaches Robotics; Grade 5 is within 3-5; Free Monday 1:00 PM to 6:00 PM; No clash with booked classes; Same ZIP code (95814).
+   1. **Ava Martinez**. Badge: Same ZIP, 0.0 mi away. Why it matched: Teaches Robotics; Grade 5 is within 3-5; Free Monday 1:00 PM to 6:00 PM; Same ZIP code (95814).
    2. **Lucas Kim**. Badge: Same city, 0.0 mi away.
    3. **Mia Johnson**. Badge: Other area, 69.0 mi away. Reason: About 69 miles from the school.
 
    Sophia Williams and Charlotte Nguyen do not appear. Neither is available on Mondays.
-6. Look at the **Sample timetable** section on Ava's card. It lists `Sample: Grade 4 Robotics: Monday 4:00 PM - 5:00 PM (2027-01-04 to 2027-06-11)`.
+6. Look at **Weekly availability** on Ava's card. It lists the Monday and Wednesday windows from the workbook.
 7. Set **Sort by** to **Name (A-Z)**. The order stays Ava, Lucas, Mia.
 8. In the filters above the cards, set **City** to Oakland. Only Mia Johnson shows, and the count reads **Showing 1 of 3**. Click **Clear filters**. All three cards return.
-9. Set **Start time** to 16:00 and **End time** to 17:00. Click **Search instructors**. Ava Martinez and Mia Johnson are gone. Each has a sample class on Monday from 4:00 to 5:00 PM: Ava's is `Sample: Grade 4 Robotics` and Mia's is `Sample: Grade 6 Game Design`. Lucas Kim is the only result.
+9. Set **Start time** to 12:00 and **End time** to 13:00. Click **Search instructors**. No instructor matches, because none of the three starts before 1:00 PM on Monday.
 10. Open **Instructors**. Filter by subject, grade or city, then reset. In the text filter, type `Ava`. Click **Edit** on Ava Martinez. Change the Start time of her Monday row to 16:00. Click **Save instructor**.
 11. Go back to **Search**. The form does not keep its values after navigation. Use the typed request again, then enter the same dates and ZIP. Set the time to 14:00 to 15:00 and search. Ava Martinez is gone. Lucas Kim and Mia Johnson remain, because the search now starts after her edited window.
 
 ## Assumptions
 
-- **The sample timetable is made up.** The workbook has no bookings. The seed adds seven bookings to seven instructors: INS-001, INS-002, INS-003, INS-006, INS-008, INS-009 and INS-012. Each title starts with `Sample:`. Each one runs from 4 January 2027 to 11 June 2027.
 - **There is no login.** Anyone who can reach the app can add, edit and delete instructors. The create, update and delete API routes check no password or session.
 - **INS-007 ZIP.** The address cell ends in 92109, but the ZIP column says 92101. The app uses 92101.
 - **Seed data format.** The address cell holds `city,street,state`, which differs from its header. Subjects and grade bands are split on commas and semicolons, so a subject name cannot contain either character. Times such as `1:00 PM` are parsed.
 - **Distance is approximate.** It is the straight-line distance between city-centre coordinates for 20 California cities. It is not a driving distance. A city outside that table gets no distance.
-- **Window edges.** A class fits a window when the window starts at or before the class start and ends at or after the class end. Clashes use start-inclusive, end-exclusive times.
-- **Dates.** The start and end dates do not decide availability, because weekly windows repeat. They matter only for sample bookings.
+- **Window edges.** A class fits a window when the window starts at or before the class start and ends at or after the class end. Windows that touch are joined.
+- **Dates.** The start and end dates are validated but do not filter results, because availability repeats weekly and the workbook has no class assignments.
 - **One window per class.** A class must fit inside a single window. Windows that touch are not joined.
 - **California only.** The state is fixed to CA. Times are California local time, and the app does no time zone conversion.
 - **No caching.** Each search reads all instructors from the database.

@@ -1,7 +1,6 @@
 import { formatBand, formatGrade, formatMinutes } from "../lib/format";
 import {
   DAYS,
-  type BookingDTO,
   type Day,
   type GradeBandDTO,
   type InstructorDTO,
@@ -37,31 +36,6 @@ const slotOf = (c: Criteria): Slot | undefined =>
 
 /** Availability only filters when a day or a time was given. */
 const needsAvailability = (c: Criteria) => c.day !== undefined || slotOf(c) !== undefined;
-
-/** Bookings only exclude when both the day and the time are known. */
-function bookingSlot(c: Criteria): (Slot & { day: Day }) | undefined {
-  const slot = slotOf(c);
-  return c.day === undefined || slot === undefined ? undefined : { day: c.day, ...slot };
-}
-
-/**
- * Windows are start-inclusive, end-exclusive, so back-to-back classes do not clash.
- * A missing date means any date, so the booking can clash on any day it falls on.
- */
-function clashes(booking: BookingDTO, search: Slot & { day: Day }, c: Criteria): boolean {
-  return (
-    booking.day === search.day &&
-    search.startMinute < booking.endMinute &&
-    booking.startMinute < search.endMinute &&
-    (c.startDate === undefined || c.startDate <= booking.endDate) &&
-    (c.endDate === undefined || booking.startDate <= c.endDate)
-  );
-}
-
-function hasClash(instructor: InstructorDTO, c: Criteria): boolean {
-  const search = bookingSlot(c);
-  return search !== undefined && instructor.bookings.some((b) => clashes(b, search, c));
-}
 
 /** Joins touching windows, so 1-3 PM plus 3-5 PM can hold a 2-4 PM class. */
 function mergedWindows(windows: TimeWindow[], day: Day): TimeWindow[] {
@@ -126,7 +100,7 @@ function evaluate(instructor: InstructorDTO, c: Criteria): SearchResult | null {
   const slotWindow = needsAvailability(c) ? findWindow(instructor, c) : undefined;
   if (c.subject !== undefined && !subject) return null;
   if (c.grade !== undefined && !band) return null;
-  if (slotWindow === null || hasClash(instructor, c)) return null;
+  if (slotWindow === null) return null;
 
   const location = locate(instructor, c);
   return {
@@ -138,7 +112,6 @@ function evaluate(instructor: InstructorDTO, c: Criteria): SearchResult | null {
       band && c.grade !== undefined && `Grade ${formatGrade(c.grade)} is within ${formatBand(band)}`,
       slotWindow &&
         `Free ${slotWindow.day} ${formatMinutes(slotWindow.startMinute)} to ${formatMinutes(slotWindow.endMinute)}`,
-      bookingSlot(c) && "No clash with booked classes",
       location.reason,
     ].filter((reason): reason is string => Boolean(reason)),
   };

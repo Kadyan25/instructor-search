@@ -14,11 +14,10 @@ test("a result shows the details the brief asks for", async ({ page }) => {
   }
 });
 
-test("a booked class removes the instructor from that slot", async ({ page }) => {
-  // Ava's sample booking is Monday 4-5 PM.
-  await search(page, { start: "16:00", end: "17:00" });
-  await expect(resultNames(page).first()).toBeVisible();
-  await expect(resultNames(page).filter({ hasText: "Ava Martinez" })).toHaveCount(0);
+test("a class outside the listed hours excludes the instructor", async ({ page }) => {
+  // The workbook has Ava free on Monday from 1 PM to 6 PM.
+  await search(page, { start: "12:00", end: "13:00" });
+  await expect(page.getByText(/no instructor matches/i)).toBeVisible();
 });
 
 test("results can be sorted and filtered", async ({ page }) => {

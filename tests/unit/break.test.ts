@@ -30,7 +30,6 @@ const person: InstructorDTO = {
   subjects: ["robotics"],
   gradeBands: [{ minGrade: 3, maxGrade: 5 }],
   availability: [{ day: "Monday", startMinute: 780, endMinute: 1080 }],
-  bookings: [],
 };
 
 const form = {

@@ -25,13 +25,6 @@ export interface TimeWindow {
   endMinute: number;
 }
 
-export interface BookingDTO extends TimeWindow {
-  title: string;
-  /** YYYY-MM-DD */
-  startDate: string;
-  endDate: string;
-}
-
 export interface InstructorDTO {
   id: string;
   name: string;
@@ -43,7 +36,6 @@ export interface InstructorDTO {
   subjects: string[];
   gradeBands: GradeBandDTO[];
   availability: TimeWindow[];
-  bookings: BookingDTO[];
 }
 
 export interface SearchCriteria extends TimeWindow {
