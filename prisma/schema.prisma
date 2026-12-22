@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model Instructor {
+  id           String         @id @default(cuid())
+  externalId   String?        @unique
+  name         String
+  email        String         @unique
+  street       String
+  city         String
+  state        String         @default("CA")
+  zip          String
+  subjects     Subject[]
+  gradeBands   GradeBand[]
+  availability Availability[]
+  bookings     Booking[]
+}
+
+model Subject {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  instructors Instructor[]
+}
+
+model GradeBand {
+  id           String     @id @default(cuid())
+  minGrade     Int
+  maxGrade     Int
+  instructorId String
+  instructor   Instructor @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([instructorId])
+}
+
+model Availability {
+  id           String     @id @default(cuid())
+  day          String
+  startMinute  Int
+  endMinute    Int
+  instructorId String
+  instructor   Instructor @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([instructorId])
+}
+
+/// Sample timetable: classes an instructor already teaches.
+model Booking {
+  id           String     @id @default(cuid())
+  title        String
+  day          String
+  startMinute  Int
+  endMinute    Int
+  startDate    DateTime   @db.Date
+  endDate      DateTime   @db.Date
+  instructorId String
+  instructor   Instructor @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([instructorId])
+}
